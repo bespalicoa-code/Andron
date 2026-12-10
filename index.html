@@ -7,73 +7,112 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eceff2;--card:#fff;--ink:#111a22;--mut:#5a6672;--line:#d8dee4;--acc:#f0b429;--accink:#1b1400;--hd:#101820;--ok:#13783a;--warn:#a85a00;--bad:#b3261e;--okbg:#def3e5;--warnbg:#fcefd6;--badbg:#fbe3e1}
-@media (prefers-color-scheme:dark){:root{--bg:#0c1117;--card:#151d26;--ink:#e9eef3;--mut:#93a1af;--line:#263341;--hd:#070b0f;--ok:#5fd08a;--warn:#f0b05a;--bad:#ff8a80;--okbg:#12301e;--warnbg:#33260f;--badbg:#3a1a18}}
+:root{--bg:#f2f3f5;--card:#fff;--ink:#0f1720;--mut:#617080;--line:#e2e6eb;--hd:#0c1218;--acc:#e8a317;--btn:#111a23;--btnink:#fff;--ok:#137a3b;--warn:#9a5700;--bad:#b3261e;--okbg:#def3e5;--warnbg:#fcefd6;--badbg:#fbe3e1}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0f14;--card:#121a22;--ink:#e8edf2;--mut:#8e9cab;--line:#222e3a;--hd:#06090d;--btn:#e8edf2;--btnink:#0c1218;--ok:#5fd08a;--warn:#f0b05a;--bad:#ff8a80;--okbg:#12301e;--warnbg:#33260f;--badbg:#3a1a18}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 button,input,select,textarea{font:inherit}
-input,select,textarea{width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 11px}
+input,select,textarea{width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 13px;font-weight:600}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
-button.del{color:var(--bad)}
-button.sm{padding:2px 9px}
-label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--mut);font-weight:600}
-.meta{color:var(--mut);font-size:.88rem}
-.authwrap{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--hd)}
-.authcard{width:min(400px,100%);background:var(--card);border-radius:16px;padding:26px;display:grid;gap:12px}
-.authcard h1{margin:0;font-size:1.5rem;font-weight:800}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:600;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--mut)}
+button.pri{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
+button.pri:hover{opacity:.9}
+button.q{border:0;background:none;color:var(--mut);padding:8px 10px;font-weight:600}
+button.q:hover{color:var(--ink)}
+button.q.del:hover,button.x:hover{color:var(--bad)}
+button.x{border:0;background:none;color:var(--mut);padding:2px 8px;font-size:1.05rem}
+label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--mut);font-weight:600}
+.meta{color:var(--mut);font-size:.86rem}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:4px;font-weight:500}
 .err{color:var(--bad);font-size:.88rem;min-height:1.2em}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:4px;font-weight:400}
-header.top{background:var(--hd);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap}
 .brand{font-weight:800;font-size:1.1rem;display:flex;align-items:center;gap:10px}
-.mark{width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(240,180,41,.25)}
-.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem}
-.who button{background:transparent;color:#fff;border-color:#33414f}
-main{max-width:900px;margin:0 auto;padding:18px 14px 40px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.stats b{display:block;font-size:1.3rem;font-weight:800}
-.stats span{color:var(--mut);font-size:.82rem}
-.tools{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.tools input{flex:2;min-width:160px}.tools select{flex:1;min-width:120px}
-.job{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
-.job h3{margin:0;font-size:1.08rem;font-weight:800}
-.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.tag{font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
-.t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-bad{background:var(--badbg);color:var(--bad)}
-.bar{height:6px;background:var(--line);border-radius:9px;margin:12px 0 8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ok)}
-.money{display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:.88rem}.money b{color:var(--ink)}
-ul.l{list-style:none;margin:6px 0 0;padding:0}
-ul.l li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:.9rem}
-.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.empty{text-align:center;color:var(--mut);padding:36px 10px}
-dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:0;width:min(540px,calc(100% - 24px))}
+.mark{width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(232,163,23,.25)}
+
+.authwrap{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;background:var(--hd)}
+.authart{position:relative;overflow:hidden;color:#fff;padding:40px;display:flex;flex-direction:column;justify-content:space-between;min-height:220px}
+.authart p{position:relative;z-index:1;font-size:1.6rem;font-weight:800;line-height:1.2;max-width:14ch;margin:0}
+.lens{position:absolute;right:-140px;bottom:-140px;width:560px;height:560px;border-radius:50%;
+  background:radial-gradient(circle,var(--acc) 0 3.5%,transparent 4%),repeating-radial-gradient(circle,transparent 0 30px,rgba(255,255,255,.09) 31px 32px)}
+.authform{background:var(--bg);display:grid;place-items:center;padding:28px 20px}
+.authcard{width:min(370px,100%);display:grid;gap:12px}
+.authcard h1{margin:0;font-size:1.6rem;font-weight:800}
+
+header.top{background:var(--hd);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 22px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.84rem;color:#aab6c2}
+.who button{background:transparent;color:#fff;border-color:#2c3946;padding:6px 12px}
+main{max-width:920px;margin:0 auto;padding:22px 14px 48px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:20px}
+.stats div{padding:16px 20px;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0}
+.stats span{display:block;color:var(--mut);font-size:.8rem;font-weight:600}
+.stats b{display:block;font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tools{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tools input{flex:2;min-width:160px;background:var(--card)}.tools select{flex:1;min-width:120px;background:var(--card)}
+
+.job{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.job.t-ok{border-left-color:var(--ok)}.job.t-warn{border-left-color:var(--acc)}.job.t-bad{border-left-color:var(--bad)}
+.jh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.jh h3{margin:0;font-size:1.12rem;font-weight:800;letter-spacing:-.01em}
+.tag{font-size:.76rem;font-weight:700;padding:3px 11px;border-radius:99px;white-space:nowrap}
+.tag.t-ok{background:var(--okbg);color:var(--ok)}.tag.t-warn{background:var(--warnbg);color:var(--warn)}.tag.t-bad{background:var(--badbg);color:var(--bad)}
+.fig{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 10px}
+.fig span{display:block;font-size:.78rem;color:var(--mut);font-weight:600}
+.fig b{font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums}
+.job.t-ok .due b{color:var(--ok)}.job.t-warn .due b{color:var(--warn)}.job.t-bad .due b{color:var(--bad)}
+.bar{height:5px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mut)}
+.job.t-ok .bar i{background:var(--ok)}.job.t-warn .bar i{background:var(--acc)}
+.sec{margin-top:18px}
+.sec h4{margin:0 0 4px;font-size:.88rem;font-weight:800;display:flex;gap:8px;align-items:center}
+.sec h4 em{font-style:normal;background:var(--bg);border-radius:99px;padding:0 9px;font-size:.78rem;color:var(--mut);font-weight:600}
+ul.l{list-style:none;margin:0;padding:0}
+ul.l li{display:grid;grid-template-columns:44px 1fr auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.dt{text-align:center;line-height:1.1}.dt b{display:block;font-size:1.05rem;font-weight:800}.dt span{font-size:.72rem;color:var(--mut)}
+.oa{font-weight:700;font-variant-numeric:tabular-nums}.oa.pos{color:var(--ok)}
+.send{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.send button{padding:5px 12px;font-size:.85rem}
+.act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}.act .sp{flex:1}
+.empty{text-align:center;color:var(--mut);padding:44px 10px;background:var(--card);border:1px dashed var(--line);border-radius:14px}
+
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:0;width:min(540px,calc(100% - 24px));box-shadow:0 24px 60px rgba(0,0,0,.28)}
 dialog::backdrop{background:rgba(6,10,14,.6)}
-dialog form{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:20px}
-dialog h2{grid-column:1/-1;margin:0;font-size:1.15rem;font-weight:800}
+dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:22px}
+dialog h2{grid-column:1/-1;margin:0 0 4px;font-size:1.2rem;font-weight:800}
 dialog .f{grid-column:1/-1}
-dialog .btns{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;max-width:90%}
+dialog .btns{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99;max-width:90%}
 #toast.on{opacity:1}
-@media (max-width:560px){dialog form{grid-template-columns:1fr}.stats b{font-size:1.05rem}}
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (max-width:700px){
+  .authwrap{grid-template-columns:1fr}.authart{padding:22px;min-height:150px}.authart p{font-size:1.2rem}.lens{width:340px;height:340px;right:-110px;bottom:-130px}
+  dialog form{grid-template-columns:1fr}
+  .stats b{font-size:1.1rem}.stats div{padding:12px}
+  .fig b{font-size:1rem}.job{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){#toast,button{transition:none}}
 </style>
 </head>
 <body>
 
 <div id="auth" class="authwrap" hidden>
-  <div class="authcard">
-    <div class="brand" style="color:var(--ink)"><span class="mark"></span>Studio video</div>
-    <h1>Intră în cont</h1>
-    <label>Email (Gmail)<input id="ae" type="email" autocomplete="email"></label>
-    <label>Parolă<input id="ap" type="password" autocomplete="current-password"></label>
-    <div class="err" id="aerr" role="alert"></div>
-    <button class="pri" id="login">Intră</button>
-        <button class="link" id="forgot">Am uitat parola</button>
+  <div class="authart">
+    <div class="brand"><span class="mark"></span>Studio video</div>
+    <div class="lens" aria-hidden="true"></div>
+    <p>Proiecte, ieșiri și plăți, într-un singur loc.</p>
+  </div>
+  <div class="authform">
+    <div class="authcard">
+      <h1>Intră în cont</h1>
+      <div class="meta">Folosește emailul și parola contului tău.</div>
+      <label>Email<input id="ae" type="email" autocomplete="email"></label>
+      <label>Parolă<input id="ap" type="password" autocomplete="current-password"></label>
+      <div class="err" id="aerr" role="alert"></div>
+      <button class="pri" id="login">Intră</button>
+      <button class="link" id="forgot">Am uitat parola</button>
+    </div>
   </div>
 </div>
 
@@ -205,6 +244,8 @@ function msg(j){
 }
 
 /* ---------- listă ---------- */
+const MN=["ian","feb","mar","apr","mai","iun","iul","aug","sep","oct","nov","dec"];
+const dm=d=>{const q=(d||"").split("-");return q.length===3?`<b>${+q[2]}</b><span>${MN[+q[1]-1]||""}</span>`:"<b>–</b>"};
 const lastDate=j=>j.out.reduce((m,o)=>o.date>m?o.date:m,"");
 function render(){
   const q=$("q").value.toLowerCase(),f=$("flt").value,m=today().slice(0,7);
@@ -214,21 +255,21 @@ function render(){
   const rows=P.slice().sort((a,b)=>(lastDate(b)||"0").localeCompare(lastDate(a)||"0")||b.id.localeCompare(a.id)).filter(j=>{
     const r=j.price-paid(j);if(f==="open"&&r<=0)return false;if(f==="paid"&&r>0)return false;
     return !q||(j.name+" "+j.client).toLowerCase().includes(q)});
-  if(!rows.length){$("list").innerHTML='<div class="empty">Niciun proiect încă. Apasă „+ Proiect nou” ca să începi.</div>';return}
+  if(!rows.length){$("list").innerHTML='<div class="empty">Niciun proiect încă.<br>Apasă „+ Proiect nou” ca să începi.</div>';return}
   $("list").innerHTML=rows.map(j=>{
     const p=paid(j),rest=Math.max(0,j.price-p),pct=j.price>0?Math.min(100,p/j.price*100):(rest<=0?100:0);
     const st=rest<=0?["Plătit","t-ok"]:(p>0?["Avans","t-warn"]:["Neplătit","t-bad"]);
-    const outs=j.out.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(o=>`<li data-o="${esc(o.id)}"><span><b>${esc(o.date)}</b>${o.place?" · "+esc(o.place):""}${o.note?` <span class="meta">· ${esc(o.note)}</span>`:""}${o.a?` · <b>${fmt(o.a)}</b>`:""}</span><button class="del sm" data-a="rmo" aria-label="Șterge ieșirea">${arm["o"+o.id]?"Sigur?":"×"}</button></li>`).join("");
-    const pays=j.pay.map((x,i)=>`<li data-pi="${i}"><span>${fmt(x.a)} <span class="meta">· ${esc(x.d||"")}</span></span><button class="del sm" data-a="rmp" aria-label="Șterge plata">${arm["p"+j.id+i]?"Sigur?":"×"}</button></li>`).join("");
-    return `<article class="job" data-id="${esc(j.id)}"><div class="top"><div><h3>${esc(j.name)}</h3><div class="meta">${esc(j.client)}${j.phone?" · "+esc(j.phone):""}</div></div><span class="tag ${st[1]}">${st[0]}</span></div>
+    const outs=j.out.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(o=>`<li data-o="${esc(o.id)}"><div class="dt">${dm(o.date)}</div><div><div>${o.place?esc(o.place):"Ieșire"}</div>${o.note?`<div class="meta">${esc(o.note)}</div>`:""}</div><div class="oa">${o.a?fmt(o.a):""}</div><button class="x" data-a="rmo" aria-label="Șterge ieșirea">${arm["o"+o.id]?"Sigur?":"×"}</button></li>`).join("");
+    const pays=j.pay.map((x,i)=>`<li data-pi="${i}"><div class="dt">${dm(x.d)}</div><div>Plată primită</div><div class="oa pos">${fmt(x.a)}</div><button class="x" data-a="rmp" aria-label="Șterge plata">${arm["p"+j.id+i]?"Sigur?":"×"}</button></li>`).join("");
+    return `<article class="job ${st[1]}" data-id="${esc(j.id)}">
+<div class="jh"><div><h3>${esc(j.name)}</h3><div class="meta">${esc(j.client)}${j.phone?" · "+esc(j.phone):""}</div></div><span class="tag ${st[1]}">${st[0]}</span></div>
+<div class="fig"><div><span>Preț final</span><b>${fmt(j.price)}</b></div><div><span>Primit</span><b>${fmt(p)}</b></div><div class="due"><span>Rămas</span><b>${fmt(rest)}</b></div></div>
 <div class="bar"><i style="width:${pct}%"></i></div>
-<div class="money"><span>Preț final <b>${fmt(j.price)}</b></span><span>Primit <b>${fmt(p)}</b></span><span>Rămas <b>${fmt(rest)}</b></span></div>
-${j.note?`<div class="meta" style="margin-top:6px">${esc(j.note)}</div>`:""}
-<div class="meta" style="margin-top:12px"><b>Ieșiri (${j.out.length})</b>${j.base>0?" · preț de bază "+fmt(j.base):""}</div>${outs?`<ul class="l">${outs}</ul>`:'<div class="meta">Nicio ieșire notată încă.</div>'}
-${pays?`<div class="meta" style="margin-top:12px"><b>Plăți primite</b></div><ul class="l">${pays}</ul>`:""}
-<div class="act"><button class="pri" data-a="ao">+ Ieșire</button>${rest>0?'<button data-a="ap">+ Plată</button>':""}
-${rest>0?'<button data-a="wa">WhatsApp</button><button data-a="vb">Viber</button><button data-a="tg">Telegram</button><button data-a="cp">Copiază mesaj</button>':""}
-<button data-a="ed">Modifică</button><button class="del" data-a="rm">${arm[j.id]?"Sigur? Șterge proiectul":"Șterge"}</button></div></article>`}).join("");
+${j.note?`<div class="meta" style="margin-top:10px">${esc(j.note)}</div>`:""}
+<div class="sec"><h4>Ieșiri <em>${j.out.length}</em>${j.base>0?`<span class="meta" style="font-weight:500">preț de bază ${fmt(j.base)}</span>`:""}</h4>${outs?`<ul class="l">${outs}</ul>`:'<div class="meta">Nicio ieșire notată încă.</div>'}</div>
+${pays?`<div class="sec"><h4>Plăți primite</h4><ul class="l">${pays}</ul></div>`:""}
+${rest>0?'<div class="send"><span class="meta">Trimite mesajul de plată:</span><button data-a="wa">WhatsApp</button><button data-a="vb">Viber</button><button data-a="tg">Telegram</button><button data-a="cp">Copiază</button></div>':""}
+<div class="act"><button class="pri" data-a="ao">+ Ieșire</button>${rest>0?'<button data-a="ap">+ Plată</button>':""}<span class="sp"></span><button class="q" data-a="ed">Modifică</button><button class="q del" data-a="rm">${arm[j.id]?"Sigur? Șterge proiectul":"Șterge"}</button></div></article>`}).join("");
 }
 $("q").oninput=render;$("flt").onchange=render;
 
