@@ -75,6 +75,11 @@ dialog .btns{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex
     <button class="pri" id="login">Intră</button>
     <div class="row"><button id="reg">Creează cont</button><button id="goog">Continuă cu Google</button></div>
     <button class="link" id="forgot">Am uitat parola</button>
+    <div id="verify" hidden style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px">
+      <div>Ți-am trimis un email de confirmare. Deschide linkul din el, apoi apasă butonul de mai jos.</div>
+      <div class="row"><button class="pri" id="vdone">Am confirmat emailul</button><button id="vres">Retrimite emailul</button></div>
+      <button class="link" id="vout">Folosește alt cont</button>
+    </div>
   </div>
 </div>
 
@@ -145,8 +150,8 @@ dialog .btns{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,sendEmailVerification,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* ===== Configurarea Firebase (proiect abv-ea653) ===== */
 const firebaseConfig={
@@ -179,16 +184,23 @@ const EM={"auth/invalid-credential":"Email sau parolă greșită.","auth/invalid
 const aerr=e=>{if(e.code==="auth/popup-closed-by-user")return;$("aerr").textContent=EM[e.code]||("Eroare: "+e.code)};
 const cred=()=>[$("ae").value.trim(),$("ap").value];
 $("login").onclick=()=>{$("aerr").textContent="";signInWithEmailAndPassword(auth,...cred()).catch(aerr)};
-$("reg").onclick=()=>{$("aerr").textContent="";createUserWithEmailAndPassword(auth,...cred()).catch(aerr)};
+$("reg").onclick=()=>{$("aerr").textContent="";createUserWithEmailAndPassword(auth,...cred()).then(c=>sendEmailVerification(c.user)).catch(aerr)};
 $("goog").onclick=()=>{$("aerr").textContent="";signInWithPopup(auth,new GoogleAuthProvider()).catch(aerr)};
 $("forgot").onclick=()=>{const e=$("ae").value.trim();if(!e){$("aerr").textContent="Scrie mai întâi emailul.";return}
   sendPasswordResetEmail(auth,e).then(()=>toast("Ți-am trimis un email pentru resetarea parolei")).catch(aerr)};
 $("ap").addEventListener("keydown",e=>{if(e.key==="Enter")$("login").click()});
 $("out").onclick=()=>signOut(auth);
+$("vout").onclick=()=>signOut(auth);
+$("vres").onclick=()=>sendEmailVerification(auth.currentUser).then(()=>toast("Email retrimis")).catch(aerr);
+$("vdone").onclick=()=>auth.currentUser.reload().then(()=>auth.currentUser.getIdToken(true)).then(()=>location.reload()).catch(aerr);
 
-onAuthStateChanged(auth,u=>{
+onAuthStateChanged(auth,async u=>{
   unsub.forEach(f=>f());unsub=[];
-  if(!u){uid=null;P=[];S={};$("app").hidden=true;$("auth").hidden=false;return}
+  if(!u){uid=null;P=[];S={};$("app").hidden=true;$("auth").hidden=false;$("verify").hidden=true;return}
+  if(!u.emailVerified){uid=null;$("app").hidden=true;$("auth").hidden=false;$("verify").hidden=false;return}
+  $("verify").hidden=true;
+  try{const a=await getDoc(doc(db,"allowed",(u.email||"").toLowerCase()));if(!a.exists())throw 0}
+  catch(x){$("aerr").textContent="Acest cont nu are acces la program. Cere acces administratorului.";signOut(auth);return}
   uid=u.uid;$("em").textContent=u.email||"";$("auth").hidden=true;$("app").hidden=false;
   unsub.push(onSnapshot(collection(db,"users",uid,"projects"),s=>{P=s.docs.map(d=>recalc(d.data()));render()},e=>toast("Nu pot citi datele: "+e.code)));
   unsub.push(onSnapshot(doc(db,"users",uid,"meta","settings"),s=>{S=s.exists()?s.data():{}},()=>{}));
