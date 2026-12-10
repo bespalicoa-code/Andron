@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Proiecte video, ieșiri și plăți</title>
+<meta name="claude:search" content="Aplicație de evidență pentru un videograf: creezi proiecte video, notezi fiecare ieșire la filmare din proiect, prețul, avansul și plățile primite, vezi cât mai are de încasat fiecare client și trimiți mesaj cu link de plată pe WhatsApp, Viber sau Telegram. Are totaluri pe lună, export CSV și copie de siguranță. Aspect curat, întunecat sau luminos după telefon.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#16202b;--mut:#5d6b7a;--line:#dde2e8;--acc:#1d5fd1;--ok:#17803d;--warn:#b25e00;--bad:#b3261e;--okbg:#e3f4e9;--warnbg:#fdf0dc;--badbg:#fbe5e3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--card:#18202a;--ink:#e8edf2;--mut:#93a1b0;--line:#2a3542;--acc:#6aa2ff;--ok:#5fd08a;--warn:#f0b05a;--bad:#ff8a80;--okbg:#14301f;--warnbg:#33260f;--badbg:#3a1a18}}
+:root[data-theme="dark"]{--bg:#10151b;--card:#18202a;--ink:#e8edf2;--mut:#93a1b0;--line:#2a3542;--acc:#6aa2ff;--ok:#5fd08a;--warn:#f0b05a;--bad:#ff8a80;--okbg:#14301f;--warnbg:#33260f;--badbg:#3a1a18}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:4px 0 14px}
+h2{font-size:1.05rem;margin:0 0 10px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sum b{display:block;font-size:1.25rem}
+.sum span{color:var(--mut);font-size:.85rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mut);gap:3px}
+.full{grid-column:1/-1}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;text-decoration:none;display:inline-block}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.del{color:var(--bad)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;align-items:center}
+.bar input,.bar select{width:auto;flex:1;min-width:140px}
+.job{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.top strong{font-size:1.05rem}
+.meta{color:var(--mut);font-size:.9rem}
+.tag{font-size:.8rem;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-bad{background:var(--badbg);color:var(--bad)}
+.money{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+.money span{font-size:.9rem;color:var(--mut)}.money b{color:var(--ink)}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pay{display:none;gap:6px;margin-top:8px}.pay.on{display:flex}
+.pay input{flex:1}
+.outs{list-style:none;margin:6px 0 0;padding:0}
+.out{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:.92rem}
+button.sm{padding:2px 10px}
+.pay{flex-wrap:wrap}
+.pay input{min-width:120px}
+.empty{color:var(--mut);text-align:center;padding:24px 8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (max-width:560px){form{grid-template-columns:1fr}.sum{grid-template-columns:1fr 1fr 1fr}.sum b{font-size:1.05rem}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Proiecte video, ieșiri și plăți</h1>
+
+<div class="sum">
+  <div><span>Încasat luna asta</span><b id="s1">0</b></div>
+  <div><span>De încasat (total)</span><b id="s2">0</b></div>
+  <div><span>Ieșiri luna asta</span><b id="s3">0</b></div>
+</div>
+
+<section class="panel">
+  <h2 id="ft">Proiect nou</h2>
+  <form id="f">
+    <label class="full">Denumire proiect<input id="name" required placeholder="ex. Nunta Ion și Maria, Clip promo Hotel"></label>
+    <label>Client<input id="client" required placeholder="Cine plătește"></label>
+    <label>Telefon<input id="phone" type="tel" placeholder="ex. 069123456"></label>
+    <label>Preț total proiect (MDL)<input id="price" type="number" min="0" step="any" required></label>
+    <label>Avans primit (MDL)<input id="adv" type="number" min="0" step="any" placeholder="0"></label>
+    <label class="full">Link de plată pentru acest proiect<input id="link" type="url" placeholder="https://… (de la bancă sau Paynet)"></label>
+    <label class="full">Note<textarea id="note" rows="2"></textarea></label>
+    <div class="full bar" style="margin:0">
+      <button class="pri" type="submit" id="sv">Creează proiectul</button>
+      <button type="button" id="cn" hidden>Anulează modificarea</button>
+    </div>
+  </form>
+  <p class="meta" style="margin:10px 0 0">Ieșirile se adaugă după aceea, în cardul proiectului.</p>
+</section>
+
+<div class="bar">
+  <input id="q" placeholder="Caută proiect sau client…" aria-label="Caută">
+  <select id="flt" aria-label="Filtru"><option value="all">Toate</option><option value="open">Neîncasate</option><option value="paid">Plătite</option></select>
+</div>
+
+<div id="list"></div>
+
+<section class="panel">
+  <h2>Copie de siguranță</h2>
+  <p class="meta">Datele sunt salvate în acest browser, pe acest telefon sau calculator. Descarcă periodic o copie.</p>
+  <div class="bar">
+    <button id="csv">Descarcă tabel (CSV)</button>
+    <button id="bk">Descarcă copie (JSON)</button>
+    <label class="btn" style="flex-direction:row;color:var(--ink)">Încarcă copie<input type="file" id="rs" accept=".json" hidden></label>
+  </div>
+  <h2 style="margin-top:14px">Datele tale pentru încasare</h2>
+  <p class="meta">Doar numele, IBAN-ul și banca. Nu scrie aici date de card sau parole. Se salvează doar în acest browser.</p>
+  <form onsubmit="return false" style="margin-bottom:12px">
+    <label>Beneficiar (numele tău sau al firmei)<input id="bn" autocomplete="off"></label>
+    <label>Banca<input id="bank" autocomplete="off" placeholder="ex. maib"></label>
+    <label class="full">IBAN<input id="iban" autocomplete="off" placeholder="MD.."></label>
+  </form>
+  <label class="full">Șablon mesaj către client ({client} {suma} {proiect} {plata} {link}). {plata} pune singur linkul de plată și/sau datele pentru transfer.
+    <textarea id="tpl" rows="3"></textarea>
+  </label>
+</section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+var KEY="videograf-proiecte-v2",OLD="videograf-jobs-v1",TKEY="videograf-tpl-v2";
+var DEF="Bună ziua, {client}! Mulțumesc pentru colaborare. Suma de achitat pentru proiectul „{proiect}” este {suma} MDL.\n{plata}";
+var P=[],editId=null,arm={};
+function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem(k,v)}catch(e){toast("Nu pot salva în browser. Descarcă copia JSON.")}}
+var $=function(i){return document.getElementById(i)};
+try{P=JSON.parse(ld(KEY)||"null")}catch(e){P=null}
+if(!P){
+  P=[];
+  try{(JSON.parse(ld(OLD)||"[]")).forEach(function(j){
+    P.push({id:j.id,name:j.desc||j.client,client:j.client,phone:j.phone||"",price:j.price,link:j.link||"",note:j.note||"",pay:j.pay||[],out:[{id:j.id+"o",date:j.date,place:j.place||"",note:""}]});
+  })}catch(e){}
+  sv(KEY,JSON.stringify(P));
+}
+function save(){sv(KEY,JSON.stringify(P))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function num(v){var n=parseFloat(v);return isNaN(n)?0:n}
+function fmt(n){return (Math.round(n*100)/100).toLocaleString("ro-RO")+" MDL"}
+function paid(j){return j.pay.reduce(function(s,p){return s+p.a},0)}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(function(){e.classList.remove("on")},2200)}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+$("tpl").value=ld(TKEY)||DEF;
+$("tpl").addEventListener("input",function(){sv(TKEY,$("tpl").value)});
+var BK="videograf-banca-v1",B={};
+try{B=JSON.parse(ld(BK)||"{}")||{}}catch(e){B={}}
+["bn","iban","bank"].forEach(function(k){var el=$(k);el.value=B[k]||"";el.addEventListener("input",function(){B[k]=el.value;sv(BK,JSON.stringify(B))})});
+function bankText(j){
+  var iban=(B.iban||"").replace(/\s+/g,"");if(!iban)return "";
+  var rest=Math.max(0,j.price-paid(j));
+  return "Transfer bancar: beneficiar "+(B.bn||"").trim()+", IBAN "+iban+((B.bank||"").trim()?", "+B.bank.trim():"")+", suma "+rest+" MDL, motiv: plată proiect video „"+j.name+"”.";
+}
+function msg(j){
+  var rest=Math.max(0,j.price-paid(j));
+  var bank=bankText(j),online=j.link?"Puteți plăti online aici: "+j.link:"";
+  var plata=[online,bank].filter(Boolean).join("\n")||"(adaugă un link de plată sau IBAN-ul tău)";
+  return $("tpl").value.split("{client}").join(j.client).split("{suma}").join(rest).split("{proiect}").join(j.name).split("{plata}").join(plata).split("{link}").join(j.link||bank||"(link lipsă)");
+}
+function lastDate(j){return j.out.reduce(function(m,o){return o.date>m?o.date:m},"")}
+function render(){
+  var q=$("q").value.toLowerCase(),f=$("flt").value,m=today().slice(0,7),inc=0,due=0,cnt=0;
+  P.forEach(function(j){
+    j.pay.forEach(function(p){if(p.d.slice(0,7)===m)inc+=p.a});
+    due+=Math.max(0,j.price-paid(j));
+    j.out.forEach(function(o){if(o.date.slice(0,7)===m)cnt++});
+  });
+  $("s1").textContent=fmt(inc);$("s2").textContent=fmt(due);$("s3").textContent=cnt;
+  var rows=P.slice().sort(function(a,b){return (lastDate(b)||"0").localeCompare(lastDate(a)||"0")||b.id.localeCompare(a.id)}).filter(function(j){
+    var rest=j.price-paid(j);
+    if(f==="open"&&rest<=0)return false;
+    if(f==="paid"&&rest>0)return false;
+    return !q||(j.name+" "+j.client).toLowerCase().indexOf(q)>-1;
+  });
+  if(!rows.length){$("list").innerHTML='<div class="empty">Niciun proiect. Completează formularul de mai sus și apasă „Creează proiectul”.</div>';return}
+  $("list").innerHTML=rows.map(function(j){
+    var p=paid(j),rest=Math.max(0,j.price-p),st=rest<=0?["Plătit","t-ok"]:(p>0?["Avans","t-warn"]:["Neplătit","t-bad"]);
+    var outs=j.out.slice().sort(function(a,b){return a.date.localeCompare(b.date)}).map(function(o){
+      return '<li class="out" data-o="'+o.id+'"><span><b>'+esc(o.date)+'</b>'+(o.place?" · "+esc(o.place):"")+(o.note?'<span class="meta"> · '+esc(o.note)+'</span>':'')+'</span><button class="del sm" data-a="rmo" aria-label="Șterge ieșirea">'+(arm["o"+o.id]?"Sigur?":"×")+'</button></li>';
+    }).join("");
+    return '<article class="job" data-id="'+j.id+'"><div class="top"><div><strong>'+esc(j.name)+'</strong><div class="meta">Client: '+esc(j.client)+(j.phone?" · "+esc(j.phone):"")+'</div></div><span class="tag '+st[1]+'">'+st[0]+'</span></div>'
+    +'<div class="money"><span>Preț <b>'+fmt(j.price)+'</b></span><span>Primit <b>'+fmt(p)+'</b></span><span>Rămas <b>'+fmt(rest)+'</b></span></div>'
+    +(j.note?'<div class="meta">'+esc(j.note)+'</div>':'')
+    +'<div class="meta" style="margin-top:8px"><b>Ieșiri ('+j.out.length+')</b></div>'
+    +(outs?'<ul class="outs">'+outs+'</ul>':'<div class="meta">Nicio ieșire notată încă.</div>')
+    +'<div class="pay" data-q="'+j.id+'"><input type="date" value="'+today()+'" aria-label="Data ieșirii"><input placeholder="Locație" aria-label="Locație"><input placeholder="Notă (opțional)" aria-label="Notă"><button class="pri" data-a="okout">Salvează</button></div>'
+    +'<div class="act"><button class="pri" data-a="addout">+ Ieșire</button>'
+    +(rest>0?'<button data-a="addpay">+ Plată</button>':'')+'</div>'
+    +'<div class="pay" data-p="'+j.id+'"><input type="number" min="0" step="any" placeholder="Suma primită (MDL)" aria-label="Suma primită"><button class="pri" data-a="okpay">Salvează</button></div>'
+    +'<div class="act">'
+    +(rest>0?'<button data-a="wa">WhatsApp</button><button data-a="vb">Viber</button><button data-a="tg">Telegram</button><button data-a="cp">Copiază mesaj</button>':'')
+    +'<button data-a="ed">Modifică</button><button class="del" data-a="rm">'+(arm[j.id]?"Sigur? Șterge proiectul":"Șterge")+'</button></div>'
+    +'</article>';
+  }).join("");
+}
+function opened(card){return {out:card.querySelector("[data-q]").classList.contains("on"),pay:card.querySelector("[data-p]").classList.contains("on")}}
+$("list").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var card=b.closest(".job"),id=card.getAttribute("data-id"),j=P.filter(function(x){return x.id===id})[0],a=b.getAttribute("data-a");
+  if(!j)return;
+  if(a==="addout"){card.querySelector("[data-q]").classList.toggle("on");return}
+  if(a==="addpay"){card.querySelector("[data-p]").classList.toggle("on");return}
+  if(a==="okout"){var ins=card.querySelectorAll("[data-q] input");if(!ins[0].value){toast("Alege data");return}
+    j.out.push({id:String(Date.now()),date:ins[0].value,place:ins[1].value.trim(),note:ins[2].value.trim()});save();render();toast("Ieșire adăugată");return}
+  if(a==="okpay"){var v=num(card.querySelector("[data-p] input").value);if(v<=0){toast("Introdu o sumă");return}j.pay.push({d:today(),a:v});save();render();toast("Plată adăugată");return}
+  if(a==="rmo"){var oid=b.closest(".out").getAttribute("data-o"),k="o"+oid;
+    if(arm[k]){j.out=j.out.filter(function(o){return o.id!==oid});delete arm[k];save();toast("Ieșire ștearsă")}else{arm[k]=1;setTimeout(function(){delete arm[k];render()},3000)}render();return}
+  if(a==="rm"){if(arm[id]){P=P.filter(function(x){return x.id!==id});delete arm[id];save();toast("Proiect șters")}else{arm[id]=1;setTimeout(function(){delete arm[id];render()},3000)}render();return}
+  if(a==="ed"){editId=id;$("ft").textContent="Modifică proiectul";$("sv").textContent="Salvează modificarea";$("cn").hidden=false;
+    $("name").value=j.name;$("client").value=j.client;$("phone").value=j.phone;$("price").value=j.price;
+    $("adv").value="";$("adv").disabled=true;$("adv").placeholder="Plățile se adaugă din card";$("link").value=j.link;$("note").value=j.note;window.scrollTo({top:0,behavior:"smooth"});return}
+  var t=msg(j),tel=j.phone.replace(/[^\d]/g,"");if(tel.length===9&&tel[0]==="0")tel="373"+tel.slice(1);else if(tel.length===8)tel="373"+tel;
+  if(a==="wa"){window.open("https://wa.me/"+tel+"?text="+encodeURIComponent(t),"_blank")}
+  if(a==="vb"){window.open("viber://chat?number=%2B"+tel,"_blank");if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("Mesaj copiat, lipește-l în Viber")},function(){})}
+  if(a==="tg"){window.open("https://t.me/share/url?url="+encodeURIComponent(j.link||" ")+"&text="+encodeURIComponent(t),"_blank")}
+  if(a==="cp"){if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("Mesaj copiat")},function(){toast("Nu am putut copia")});else toast("Copierea nu e disponibilă")}
+});
+function reset(){editId=null;$("f").reset();$("adv").disabled=false;$("ft").textContent="Proiect nou";$("sv").textContent="Creează proiectul";$("cn").hidden=true;$("adv").placeholder="0"}
+$("cn").onclick=reset;
+$("f").addEventListener("submit",function(e){
+  e.preventDefault();
+  var o={name:$("name").value.trim(),client:$("client").value.trim(),phone:$("phone").value.trim(),price:num($("price").value),link:$("link").value.trim(),note:$("note").value.trim()};
+  if(editId){P.forEach(function(j){if(j.id===editId)Object.assign(j,o)});toast("Modificat")}
+  else{o.id=String(Date.now());o.pay=[];o.out=[];var a=num($("adv").value);if(a>0)o.pay.push({d:today(),a:a});P.push(o);toast("Proiect creat. Adaugă ieșirile în card.")}
+  save();reset();render();
+});
+$("q").oninput=render;$("flt").onchange=render;
+function dl(name,txt,type){var a=document.createElement("a");a.href="data:"+type+";charset=utf-8,"+encodeURIComponent(txt);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$("bk").onclick=function(){dl("copie-videograf.json",JSON.stringify(P),"application/json")};
+$("csv").onclick=function(){
+  var r=[["Proiect","Client","Telefon","Nr. ieșiri","Date ieșiri","Preț","Primit","Rămas","Note"]];
+  P.forEach(function(j){r.push([j.name,j.client,j.phone,j.out.length,j.out.map(function(o){return o.date+(o.place?" "+o.place:"")}).join("; "),j.price,paid(j),Math.max(0,j.price-paid(j)),j.note])});
+  dl("proiecte.csv","\ufeff"+r.map(function(x){return x.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n"),"text/csv");
+};
+$("rs").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var d=JSON.parse(rd.result);if(!Array.isArray(d)||(d[0]&&!d[0].out))throw 0;P=d;save();render();toast("Copie încărcată")}catch(x){toast("Fișier invalid")}};rd.readAsText(f)};
+render();
+})();
+</script>
+</body>
+</html>
