@@ -19,6 +19,7 @@ document.head.insertAdjacentHTML("beforeend",`<link rel="manifest" href="manifes
 .cal .has{background:var(--warnbg);color:var(--warn)}.cal .dbl{background:var(--badbg);color:var(--bad)}.cal .now{border-color:var(--ink)}
 .ch{display:flex;align-items:flex-end;gap:4px;height:150px}.ch div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.68rem;color:var(--mut)}.ch i{background:var(--acc);border-radius:4px 4px 0 0}
 .xb{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);display:grid;gap:8px}.xr{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.xr>*{flex:1;min-width:120px}.xr>button{flex:0;min-width:auto;white-space:nowrap}.late{color:var(--bad);font-weight:700}
+.xb .xr>label{flex:1 1 140px;min-width:0;max-width:100%}.xb input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;height:44px;padding:8px 10px}.xb input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}#list .job{min-width:0;overflow:hidden}#fo input[type=date]{min-width:0;max-width:100%}
 @media(max-width:700px){.xp{grid-template-columns:1fr}}</style>`);
 document.querySelector(".stats").insertAdjacentHTML("afterend",'<div class="xp"><div class="xc" id="xcal"></div><div class="xc" id="xch"></div></div>');
 $("fo").querySelector(".btns").insertAdjacentHTML("beforebegin",'<div class="f late" id="xwarn" role="alert"></div>');
